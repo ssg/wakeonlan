@@ -14,3 +14,4 @@ zerocopy = { version = "0.8.63", features = ["derive"] }
 
 [profile.release]
 lto = true
+panic = "abort"
