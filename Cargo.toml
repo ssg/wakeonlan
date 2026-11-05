@@ -13,8 +13,4 @@ macaddr = "1.0.1"
 zerocopy = { version = "0.8.63", features = ["derive"] }
 
 [profile.release]
-strip = true
-opt-level = "z"
 lto = true
-codegen-units = 1
-panic = "abort"
