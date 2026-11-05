@@ -6,7 +6,7 @@
 
 This is my Rust-based implementation for sending Wake on LAN (WOL) packets
 to the devices on the network. This was both an exercise to write something 
-without AI (because I can't learn when AI is writing for me), and improving my 
+without AI (because I can't learn when AI is writing for me), and improve my 
 Rust skills, especially for writing idiomatic Rust.
 
 I needed this because wakeonlan tool in Linux APT repository didn't have 
