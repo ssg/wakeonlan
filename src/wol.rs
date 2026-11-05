@@ -6,7 +6,7 @@ use zerocopy::{Immutable, IntoBytes};
 const MAC_ADDR_LENGTH: usize = 6;
 const MAC_ADDR_REPETITIONS: usize = 16;
 
-static PADDING: [u8; 6] = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
+const PADDING: [u8; 6] = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
 
 #[repr(C)]
 #[derive(Debug, Immutable, IntoBytes)]
