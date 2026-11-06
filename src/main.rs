@@ -1,7 +1,7 @@
 use clap::{CommandFactory, Parser};
 use core::net::IpAddr;
 use env_logger::Builder;
-use log::{LevelFilter, info};
+use log::{LevelFilter, error, info};
 use macaddr::MacAddr6;
 use std::path::PathBuf;
 
@@ -68,7 +68,8 @@ fn main() -> Result<(), anyhow::Error> {
         .init();
 
     let requests = match args.file {
-        Some(filename) => file::read_requests(filename)?,
+        Some(filename) => file::read_requests(filename)
+            .inspect_err(|_| error!("Couldn't read requests"))?,
         None => args
             .mac_addresses
             .into_iter()
@@ -86,10 +87,16 @@ fn main() -> Result<(), anyhow::Error> {
             "Sending magic packet to {}:{} with payload {}",
             req.ip, req.port, req.mac_addr
         );
-        if !args.dry_run {
-            wol::send_wol(req.ip, req.port, req.mac_addr)?;
+        if args.dry_run {
+            continue;
         }
-        packets_sent += 1;
+        match wol::send_wol(req.ip, req.port, req.mac_addr) {
+            Err(e) => { 
+                error!("{}", e);
+                continue;
+            }
+            Ok(_) => packets_sent += 1,
+        }
     }
     info!("Magic packets: <sent={}>", packets_sent);
     Ok(())

@@ -1,6 +1,6 @@
-use log::error;
 use macaddr::MacAddr6;
 use std::net::{IpAddr, UdpSocket};
+use thiserror::Error;
 use zerocopy::{Immutable, IntoBytes};
 
 const MAC_ADDR_LENGTH: usize = 6;
@@ -27,20 +27,31 @@ impl WolPacket {
     }
 }
 
+#[derive(Debug, Error)]
+pub enum WolError {
+    #[error("Bind failed")]
+    Bind,
+
+    #[error("Broadcast option couldn't be set")]
+    Broadcast,
+
+    #[error("Connect failed")]
+    Connect,
+
+    #[error("Send failed")]
+    Send,
+}
+
 // send a wake on LAN packet to destination
 // doesn't implement password feature yet
-pub fn send_wol(ip: IpAddr, port: u16, mac_addr: MacAddr6) -> std::io::Result<()> {
-    let socket = UdpSocket::bind("0.0.0.0:0").inspect_err(|_| error!("couldn't bind to socket"))?;
+pub fn send_wol(ip: IpAddr, port: u16, mac_addr: MacAddr6) -> Result<(), WolError> {
+    let socket = UdpSocket::bind("0.0.0.0:0").map_err(|_| WolError::Bind)?;
     socket
         .set_broadcast(true)
-        .inspect_err(|_| error!("couldn't set broadcast option"))?;
-    socket
-        .connect((ip, port))
-        .inspect_err(|_| error!("couldn't connect to socket"))?;
+        .map_err(|_| WolError::Broadcast)?;
+    socket.connect((ip, port)).map_err(|_| WolError::Connect)?;
     let packet = WolPacket::new(mac_addr);
-    socket
-        .send(packet.as_bytes())
-        .inspect_err(|_| error!("couldn't send UDP packet"))?;
+    socket.send(packet.as_bytes()).map_err(|_| WolError::Send)?;
     Ok(())
 }
 
