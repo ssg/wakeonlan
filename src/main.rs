@@ -90,13 +90,11 @@ fn main() -> Result<(), anyhow::Error> {
         if args.dry_run {
             continue;
         }
-        match wol::send_wol(req.ip, req.port, req.mac_addr) {
-            Err(e) => { 
-                error!("{}", e);
-                continue;
-            }
-            Ok(_) => packets_sent += 1,
-        }
+        if let Err(e) = wol::send_wol(req.ip, req.port, req.mac_addr) { 
+            error!("{}", e);
+            continue;
+        };
+        packets_sent += 1
     }
     info!("Magic packets: <sent={}>", packets_sent);
     Ok(())
