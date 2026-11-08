@@ -3,6 +3,7 @@ name = "wakeonlan"
 version = "0.1.0"
 edition = "2024"
 authors = ["Sedat Kapanoglu <sedat@kapanoglu.com>"]
+license = "Apache-2.0"
 
 [dependencies]
 anyhow = "1.0.104"
