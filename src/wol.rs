@@ -16,7 +16,7 @@ struct WolPacket {
 
 impl WolPacket {
     pub fn new(mac_addr: MacAddr6) -> Self {
-        WolPacket {
+        Self {
             padding: PADDING,
             mac_addresses: mac_addr
                 .as_bytes()

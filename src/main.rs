@@ -1,10 +1,9 @@
-use clap::{CommandFactory, Parser};
-use thiserror::Error;
+use argh::{EarlyExit, FromArgs};
 use core::net::IpAddr;
 use env_logger::Builder;
 use log::{LevelFilter, error, info};
 use macaddr::MacAddr6;
-use std::path::PathBuf;
+use std::{path::PathBuf, process::ExitCode};
 
 use crate::request::WolRequest;
 
@@ -12,60 +11,53 @@ mod file;
 mod request;
 mod wol;
 
-#[derive(Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[derive(FromArgs, Debug)]
+#[argh(description = "Send Wake on LAN (WoL) magic packets")] // version, about, long_about = None)]
 struct Args {
-    #[arg(
-        short,
-        long,
-        default_value = "255.255.255.255",
-        help = "Desination IP address. Should normally be a broadcast address."
+    #[argh(
+        option,      
+        short = 'i',
+        default = "core::net::IpAddr::V4(core::net::Ipv4Addr::BROADCAST)",
+        description = "desination IP address. usually a broadcast address."
     )]
     ip: IpAddr,
 
-    #[arg(short, long, default_value = "9", help = "Destination port.")]
+    #[argh(option, short = 'p', default = "9", description = "destination port number.")]
     port: u16,
 
-    #[arg(
-        short,
-        long,
-        help = "File with hardware addresses of wakeable computers. It's a regular text file with MAC addresses, optional IP addresses, and optional port numbers separated with spaces. Lines starting with '#' are comments."
+    #[argh(
+        option,
+        short = 'f',        
+        description = "file with hardware addresses of wakeable computers. It's a regular text file with MAC addresses, optional IP addresses, and optional port numbers separated with spaces. Lines starting with '#' are comments."
     )]
     file: Option<PathBuf>,
 
-    #[arg(short, long, help = "Quiet mode.")]
+    #[argh(switch, short = 'q', description = "quiet mode.")]
     quiet: bool,
 
-    #[arg(
+    #[argh(
+        switch,
         short = 'n',
-        long = "dry-run",
-        help = "Print the commands that would be executed but do not execute them."
+        long = "dry-run",        
+        description = "print the commands that would be executed but do not execute them."
     )]
     dry_run: bool,
 
-    #[arg(num_args(0..), name = "hardware_address", help = "Destination MAC address.")]
+    #[argh(positional, greedy, description = "destination MAC address.")]
     mac_addresses: Vec<MacAddr6>,
 }
 
-#[derive(Debug, Error)]
-enum AppError {
-    #[error("Usage shown")]
-    Usage,
-
-    #[error("Couldn't read file")]
-    FileReadError,
-}
-
-fn main() -> Result<(), AppError> {
-    let args = Args::parse();
+fn main() -> ExitCode {
+    let args = match parse_args() {
+        Ok(value) => value,
+        Err(value) => return value,
+    };
     init_log(&args);
 
-    if args.mac_addresses.is_empty() && args.file.is_none() {
-        return usage();
-    }
-
     let dry_run = args.dry_run;
-    let requests = build_requests(args)?;
+    let Ok(requests) = build_requests(args) else {
+        return ExitCode::FAILURE;
+    };
     let mut packets_sent: usize = 0;
     for req in requests {
         info!(
@@ -76,16 +68,35 @@ fn main() -> Result<(), AppError> {
             continue;
         }
         if let Err(e) = wol::send_wol(req.ip, req.port, req.mac_addr) { 
-            error!("{}", e);
+            error!("{e}");
             continue;
-        };
-        packets_sent += 1
+        }
+        packets_sent += 1;
     }
-    info!("Magic packets: <sent={}>", packets_sent);
-    Ok(())
+    info!("Magic packets: <sent={packets_sent}>");
+    ExitCode::SUCCESS
 }
 
-fn build_requests(args: Args) -> Result<impl Iterator<Item = WolRequest>, AppError> {
+fn parse_args() -> Result<Args, ExitCode> {
+    let raw_args : Vec<String> = std::env::args().collect();
+    let cmd_name = &raw_args[0];
+    let mut rest_args: Vec<&str> = raw_args[1..].iter().map(String::as_str).collect();
+    if rest_args.is_empty() {
+        rest_args.push("--help");
+    }
+    let result = Args::from_args(&[cmd_name], &rest_args);
+    let Ok(args) = result else {
+        return Err(usage(result.unwrap_err()));
+    };
+    Ok(args)
+}
+
+fn usage(e: EarlyExit) -> ExitCode {
+    println!("{}", e.output);
+    ExitCode::from(2)
+}
+
+fn build_requests(args: Args) -> Result<impl Iterator<Item = WolRequest>, ExitCode> {
     let ip = args.ip;
     let port = args.port;
 
@@ -102,17 +113,10 @@ fn build_requests(args: Args) -> Result<impl Iterator<Item = WolRequest>, AppErr
                 .map(|f| file::read_requests(f)
                     .inspect_err(|_| error!("Couldn't read requests")))
                 .transpose()
-                .map_err(|_| AppError::FileReadError)?
+                .map_err(|_| ExitCode::FAILURE)?
                 .unwrap_or_default()
         );
     Ok(result)
-}
-
-fn usage() -> Result<(), AppError> {
-    let mut cmd = Args::command();
-    let help = cmd.render_long_help();
-    println!("{help}");
-    Err(AppError::Usage)
 }
 
 fn init_log(args: &Args) {
@@ -128,4 +132,4 @@ fn init_log(args: &Args) {
         .format_level(false)
         .format_target(false)
         .init();
-    }
+}

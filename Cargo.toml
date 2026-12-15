@@ -1,13 +1,18 @@
+#:schema https://raw.githubusercontent.com/rust-lang/cargo/refs/heads/master/crates/cargo-util-schemas/manifest.schema.json
+
 [package]
 name = "wakeonlan"
 version = "0.1.0"
 edition = "2024"
 authors = ["Sedat Kapanoglu <sedat@kapanoglu.com>"]
 license = "Apache-2.0"
+description = "Send Wake-on-LAN (WoL) magic packets from command-line"
+repository = "https://github.com/ssg/wakeonlan"
+keywords = [ "wake on lan", "wol" ]
+categories = [ "command-line-utilities", "network-programming" ]
 
 [dependencies]
-anyhow = "1.0.104"
-clap = { version = "4.6.7", features = ["derive"] }
+argh = { version = "0.1.19", default-features = false, features = ["help"] }
 env_logger = "0.11.11"
 log = "0.4.35"
 macaddr = "1.0.1"
@@ -17,3 +22,8 @@ zerocopy = { version = "0.8.63", features = ["derive"] }
 [profile.release]
 lto = true
 panic = "abort"
+
+[lints.clippy]
+pedantic = "warn"
+nursery = "warn"
+cargo = "warn"

@@ -31,7 +31,7 @@ pub fn read_requests(filename: PathBuf) -> std::io::Result<Vec<WolRequest>> {
         };
         let Ok(mac_addr) = str
             .parse::<MacAddr6>()
-            .inspect_err(|_| warn!("Invalid MAC address on line {}", line_number))
+            .inspect_err(|_| warn!("Invalid MAC address on line {line_number}"))
         else {
             continue;
         };
@@ -47,12 +47,12 @@ pub fn read_requests(filename: PathBuf) -> std::io::Result<Vec<WolRequest>> {
         let Ok(port) = parts
             .next()
             .map_or(Ok(9), str::parse)
-            .inspect_err(|_| warn!("Invalid port number on line {}", line_number))
+            .inspect_err(|_| warn!("Invalid port number on line {line_number}"))
         else {
             continue;
         };
 
-        requests.push(WolRequest { mac_addr, ip, port });
+        requests.push(WolRequest { ip, port, mac_addr });
     }
     Ok(requests)
 }

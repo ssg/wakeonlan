@@ -1,7 +1,7 @@
 use core::net::IpAddr;
 use macaddr::MacAddr6;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct WolRequest {
     pub ip: IpAddr,
     pub port: u16,

@@ -1,0 +1,6 @@
+# these were recommendations from Google's guidelines I belive
+
+imports_granularity = "Module"
+max_width = 100
+hex_literal_case = "Lower"
+format_macro_matchers = true
