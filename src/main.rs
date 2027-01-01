@@ -120,10 +120,9 @@ fn build_requests(args: Args) -> Result<impl Iterator<Item = WolRequest>, ExitCo
 }
 
 fn init_log(args: &Args) {
-    let log_level = if args.quiet {
-        LevelFilter::Error
-    } else {
-        LevelFilter::Info
+    let log_level = match args.quiet {
+        true => LevelFilter::Error,
+        false => LevelFilter::Info
     };
     
     Builder::new()
