@@ -8,7 +8,7 @@ authors = ["Sedat Kapanoglu <sedat@kapanoglu.com>"]
 license = "Apache-2.0"
 description = "Send Wake-on-LAN (WoL) magic packets from command-line"
 repository = "https://github.com/ssg/wakeonlan"
-keywords = [ "wake on lan", "wol" ]
+keywords = [ "cli", "wol", "wake-on-lan" ]
 categories = [ "command-line-utilities", "network-programming" ]
 
 [dependencies]
