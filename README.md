@@ -12,6 +12,14 @@ Rust skills, especially for writing idiomatic Rust.
 I needed this because wakeonlan tool in Linux APT repository didn't have 
 a Windows port.
 
+## installation
+
+currently, cargo only:
+
+```
+cargo install wakeonlan
+```
+
 ## usage 
 
 The usage is quite similar to [@jpoliv's wakeonlan implementation](https://github.com/jpoliv/wakeonlan).
